@@ -14,15 +14,19 @@ import random
 class Dealer:
     def __init__(self, deck):
         self.deck = deck  # object deck 
+        self.cards = {} # cards dealer deale all players including him self
     
-    def deale(self):
-        pass
+    def deale_cards(self, numbers_of_players):
+        # dare una carta a se stesso e ad ogni giocatore
+        
 
 
 # This is a player Player
 class Player:
     def __init__(self, name):
         self.name = name
+        # Cards he retrives from dealer
+        self.cards = {}
 
     def get_name(self):
         return self.name
@@ -37,14 +41,19 @@ class Deck:
         for s in self.seed:
             self.deck[s] = self.cards
 
-# This object rapresents all the game.
+# This object rapresents the TABLE and the Game.
 class Game:
+    round = 0
+    # The game stops if dealer arrive to 17 o more 
+    limit_stop_points = 17
     def __init__(self):
         # Print Greetings at start of script
         print("Welcome to BlackJack Table!")
         print()
         self.num_players = self.how_many_players()
         self.names_players = self.enter_names_players(self.num_players)
+        self.deck = Deck()
+        self.dealer = Dealer(self.deck)
 
     # Method for retrives number of players
     def how_many_players(self):
@@ -62,6 +71,10 @@ class Game:
             name = input("Insert player{}'s name: ".format(str(p+1)))
             names.append(Player(name))
         return names
+
+    def start_game(self):
+        pass
+
 
 
 
