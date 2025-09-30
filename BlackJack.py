@@ -1,0 +1,52 @@
+# This script is a simple simulation of BlackJack CLI.
+# It will use just 1 deck and it will be "no hole card game", it's means that all card's dealer
+# will be face-up. 
+# RULES:
+# Max value is 21.
+# BlackJack = 21 with just 2 cards
+# Players and Dealer lose if exceede 21
+#  
+import random
+
+
+# This is the Dealer
+# He controls the deck
+class Dealer:
+    def __init__(self, deck):
+        self.deck = deck  # object deck 
+    
+    def deale(self):
+        pass
+
+
+# This is a player Player
+class Player:
+    def _init__(self, name):
+        self.name = name
+
+    def get_name(self):
+        return self.name
+
+# This is standard 52 card deck
+class Deck:
+    pass
+
+# Print Greetings at start of script
+print("Welcome to BlackJack Table!")
+print()
+
+players = int(input("How many players are going to play?: "))
+
+# List of Player Objects
+names = []
+for p in range(players):
+    name = input("Insert player{}'s name: ".format(str(p+1)))
+    names.append(Player(name))
+
+for player in names:
+    print(player)
+
+
+
+
+
