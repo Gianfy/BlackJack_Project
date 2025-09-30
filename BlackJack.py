@@ -32,31 +32,39 @@ class Deck:
     seed = ['Clubs', 'Diamonds', 'Hearts', 'Spades']
     cards = range(2, 14)
     deck = {}
-        
+
     def __init__(self):
         for s in self.seed:
             self.deck[s] = self.cards
 
+# This object rapresents all the game.
+class Game:
+    def __init__(self):
+        # Print Greetings at start of script
+        print("Welcome to BlackJack Table!")
+        print()
+        self.num_players = self.how_many_players()
+        self.names_players = self.enter_names_players(self.num_players)
 
-# Print Greetings at start of script
-print("Welcome to BlackJack Table!")
-print()
-
-# Ask user how many players are going to play
-while True:
-    players = input("How many players are going to play?: ")
-    if players.isdigit():
-        players = int(players)
-        break
-
-# List of Player Objects
-names = []
-for p in range(players):
-    name = input("Insert player{}'s name: ".format(str(p+1)))
-    names.append(Player(name))
-
-
+    # Method for retrives number of players
+    def how_many_players(self):
+        # Ask user how many players are going to play
+        while True:
+            players = input("How many players are going to play?: ")
+            if players.isdigit():
+                return int(players)
+                break
+    
+    def enter_names_players(self, num_players):
+        # List of Player Objects
+        names = []
+        for p in range(num_players):
+            name = input("Insert player{}'s name: ".format(str(p+1)))
+            names.append(Player(name))
+        return names
 
 
+
+start = Game()
 
 
