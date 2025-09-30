@@ -21,7 +21,7 @@ class Dealer:
 
 # This is a player Player
 class Player:
-    def _init__(self, name):
+    def __init__(self, name):
         self.name = name
 
     def get_name(self):
@@ -29,13 +29,25 @@ class Player:
 
 # This is standard 52 card deck
 class Deck:
-    pass
+    seed = ['Clubs', 'Diamonds', 'Hearts', 'Spades']
+    cards = range(2, 14)
+    deck = {}
+        
+    def __init__(self):
+        for s in self.seed:
+            self.deck[s] = self.cards
+
 
 # Print Greetings at start of script
 print("Welcome to BlackJack Table!")
 print()
 
-players = int(input("How many players are going to play?: "))
+# Ask user how many players are going to play
+while True:
+    players = input("How many players are going to play?: ")
+    if players.isdigit():
+        players = int(players)
+        break
 
 # List of Player Objects
 names = []
@@ -43,8 +55,6 @@ for p in range(players):
     name = input("Insert player{}'s name: ".format(str(p+1)))
     names.append(Player(name))
 
-for player in names:
-    print(player)
 
 
 
