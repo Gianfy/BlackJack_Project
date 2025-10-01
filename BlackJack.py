@@ -24,6 +24,9 @@ class Dealer:
     def get_cards(self):
         return self.cards
 
+    def add_card(self, new_card):
+        self.cards.append(new_card)
+
     def update_score(self, new_score):
         self.score += new_score
 
@@ -172,13 +175,17 @@ class Game:
 
     def compute_score(self, cards):
         score = 0
+        one_is_in = False
         for card in cards:
             if card[0] == 11 or card[0] == 12 or card[0] == 13:
                 score += 10
             elif card[0] == 1:
                 score += 11
+                one_is_in = True
             else:
-                score += 1
+                score += card[0]
+        if score > 21 and one_is_in:
+            score -= 10
         return score
 
     # Show the situation on the table after two start hands of cards
@@ -203,7 +210,7 @@ class Game:
 
     # This methods provides first two hands by the Dealer and compute the score on the table 
     def start_first_two_hands(self):
-        print("Dealer deale two hand of the cards.")
+        print("Dealer deale two hand of the cards.\n")
         
         # First two hands of cards
         self.dealer.deale_first_two_hands_cards(self.num_players, self.names_players)
@@ -222,6 +229,15 @@ class Game:
             # Add player score to Dictionary Score in Game class
             self.score[self.names_players[player].get_name()] = score_player
     
+    def valuate_winner(self):
+        max_values = list(self.score.values())
+        for name in self.score:
+            if self.score[name] == max_values:
+                self.winner.append((name, self.score[name]))
+        print(self.winners)
+
+    def get_winners(self):
+        return self.winners
     
 
 
@@ -236,18 +252,21 @@ class Game:
     def start_game(self):
         # Start game. Dealer deale two hands of cards for hole the table
         self.start_first_two_hands()
-        # Show situation on the table
-        self.show_table()
+       
         # check if there are a winner with blackjack
         if self.check_BlackJack_on_table(self.get_score()):
-            print(self.blackjack_wins)
-            exit()
+            #print(self.blackjack_wins)
+            return self.blackjack_wins
+
+        # Show situation on the table
+        self.show_table()
         
         # Start real game 
-        while True:
-            # players needs make their choices
-            for player in self.names_players:
-                print("{} what do you want to do: \n".format(player.get_name()))
+        # players needs make their choices
+        for player in self.names_players:
+            # The player continues choice until stand.
+            while True:
+                print("\n{} what do you want to do?\n".format(player.get_name()))
                 print("You Have: ")
                 print("1.Hit")
                 print("2.Stand")
@@ -255,16 +274,36 @@ class Game:
                 if choice == "1":
                     print("\nYou are going to receive a card\n")
                     self.dealer.deale_one_card(player)
-                    print(player.get_name() + " your cards: " + player.get_cards())
-                    print()
-                elif choice == "2":
-                    print()
-                    print(player.get_cards())
-                    print()
+                    
+                    # Add score
+                    self.score[player.get_name()] = self.compute_score(player.get_cards())
+
+                    # check if current player BUST. 
+                    # In case yes need remove from score Dictionary
+                    if self.score[player.get_name()] > 21:
+                        self.score.pop(player.get_name())
+                    #print(player.get_cards())
                 else:
-                    print("Bad input, you stand!")
-            break
-            
+                    break
+        
+        # Now Dealer take up a card from deck until score >= 17
+        while self.score['Dealer'] < 17:
+            self.dealer.deale_one_card(self.dealer)
+            # Add score
+
+            self.score['Dealer'] = self.compute_score(self.dealer.get_cards())
+
+            # check if Dealer BUST. 
+            # In case yes need remove from score Dictionary
+            if self.score['Dealer'] > 21:
+                        self.score.pop('Dealer')
+
+        
+        # Show situation on the table
+        self.show_table()
+        self.valuate_winner()
+        
+           
 
         
         
@@ -274,5 +313,6 @@ class Game:
 
 
 start = Game() 
-start.start_game()
+winners = start.start_game() # this return  a list of tuples
+
 
