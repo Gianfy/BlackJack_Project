@@ -21,22 +21,28 @@ class Dealer:
     def get_score(self):
         return self.score
 
+    def get_cards(self):
+        return self.cards
+
     def update_score(self, new_score):
         self.score += new_score
 
-    # This method deale one card to dealer first and after to all players.
-    def deale_card(self, number_of_players, list_player_objs):
+    # This method deale one card to dealer first and after to all players 
+    # and modify list of owned cards by all tplayers and dealer
+    def deale_first_two_hands_cards(self, number_of_players, list_player_objs):
         
-        if (self.deck.len_deck() - (number_of_players + 1)) > 0:
-            # card for dealer
-            self.cards.append(self.deck.get_card())
-            # cards for all players
-            for player in range(number_of_players):
-                card = self.deck.get_card()
-                # Add card to any player obj
-                list_player_objs[player].add_card(card)
-        else:
-            print("Deck is empty, take up new deck please.") 
+        for _ in range(2):
+            # Here check if cards on the deck are enough for hole table
+            if (self.deck.len_deck() - (number_of_players + 1)) > 0:
+                # card for dealer
+                self.cards.append(self.deck.get_card())
+                # cards for all players
+                for player in range(number_of_players):
+                    card = self.deck.get_card()
+                    # Add card to any player obj
+                    list_player_objs[player].add_card(card)
+            else:
+                print("Deck is empty, take up new deck please.") 
             
 
 
@@ -105,7 +111,7 @@ class Deck:
 # This object rapresents the TABLE and the Game.
 class Game:
     round = 0
-
+    score = {}
     def __init__(self):
         # Print Greetings at start of script
         print("Welcome to BlackJack Table!")
@@ -120,6 +126,9 @@ class Game:
         self.deck.shuffle_deck(3)
         # Create Dealer Object on the Table
         self.dealer = Dealer(self.deck) 
+
+    def get_score(self):
+        return self.score
 
 
     # Method return number of players after asked to the user(s) 
@@ -139,10 +148,24 @@ class Game:
             names.append(Player(name))
         return names
 
-    # Here we calculates score of owned cards from all players and dealer
-    def score_player(self, cards):
-        pass
-    
+    # Check if someone have BlackJack.
+    # Return True or False
+    def is_BlackJack(self, score):
+        if score == 21:
+            return True
+        return False
+
+    def compute_score(self, cards):
+        score = 0
+        for card in cards:
+            if card[0] == 11 or card[0] == 12 or card[0] == 13:
+                score += 10
+            elif card[0] == 1:
+                score += 11
+            else:
+                score += 1
+        return score
+
     # Questa funzione fa partire tutto il loop del gioco.
     # Il loop gestisce la variabile di classe round e si chiuderá quando
     # il dealer raggiunge uno score di 17 o piú.
@@ -154,8 +177,25 @@ class Game:
     def start_game(self):
         
         # First two hands of cards
-        self.dealer.deale_card(self.num_players, self.names_players)
-        self.dealer.deale_card(self.num_players, self.names_players)
+        self.dealer.deale_first_two_hands_cards(self.num_players, self.names_players)
+
+        # Update round class variable
+        round = 2
+        
+        # Check start score of Dealer
+        score_dealer = self.compute_score(self.dealer.get_cards())
+        # Add dealer score to Dictionary Score in Game class
+        self.score['Dealer'] = score_dealer
+
+        # Check start score of players
+        for player in range(self.num_players):
+            score_player = self.compute_score(self.names_players[player].get_cards())
+            # Add player score to Dictionary Score in Game class
+            self.score[self.names_players[player].get_name()] = score_player
+
+        # Start gaming loop until the dealer score is either 17 or more
+        
+        
             
 
 
@@ -163,4 +203,5 @@ class Game:
 
 start = Game() 
 start.start_game()
-print(start.names_players[0].get_cards())
+
+print(start.get_score())
