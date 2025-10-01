@@ -30,7 +30,7 @@ class Dealer:
     # This method deale one card to dealer first and after to all players 
     # and modify list of owned cards by all tplayers and dealer
     def deale_first_two_hands_cards(self, number_of_players, list_player_objs):
-        
+        # This for is for 2 hands
         for _ in range(2):
             # Here check if cards on the deck are enough for hole table
             if (self.deck.len_deck() - (number_of_players + 1)) > 0:
@@ -44,7 +44,11 @@ class Dealer:
             else:
                 print("Deck is empty, take up new deck please.") 
             
-
+    def deale_one_card(self, player):
+        if (self.deck.len_deck() - 1) > 0:
+            card = self.deck.get_card()
+            # Add card to any player obj
+            player.add_card(card)
 
 # This is a player Player
 class Player:
@@ -68,6 +72,9 @@ class Player:
 
     def update_score(self, new_score):
         self.score += new_score
+
+    def make_choice(self, choice):
+        pass
 
 
 # This is standard 52 card deck
@@ -112,6 +119,9 @@ class Deck:
 class Game:
     round = 0
     score = {}
+    blackjack_wins = []
+    winners = []
+
     def __init__(self):
         # Print Greetings at start of script
         print("Welcome to BlackJack Table!")
@@ -146,14 +156,19 @@ class Game:
         for p in range(num_players):
             name = input("Insert player{}'s name: ".format(str(p+1)))
             names.append(Player(name))
+        print()
         return names
 
     # Check if someone have BlackJack.
     # Return True or False
-    def is_BlackJack(self, score):
-        if score == 21:
-            return True
-        return False
+    def check_BlackJack_on_table(self, score):
+        blackjack = False
+        for name in self.score:
+            if self.score[name] == 21:
+                self.blackjack_wins.append((name, self.score[name]))
+                blackjack = True
+        return blackjack
+
 
     def compute_score(self, cards):
         score = 0
@@ -166,21 +181,35 @@ class Game:
                 score += 1
         return score
 
-    # Questa funzione fa partire tutto il loop del gioco.
-    # Il loop gestisce la variabile di classe round e si chiuderá quando
-    # il dealer raggiunge uno score di 17 o piú.
-    # 1. Dealer da le prime due mani di carte
-    # 2. Calcolare i punteggi
-    # 3. Scelte dei giocatori su cosa fare
-    # 4. Dealer da la mano successiva
-    # 3 e 4 si ripetono fino a conclusione del while
-    def start_game(self):
+    # Show the situation on the table after two start hands of cards
+    def show_table(self):
+        print()
+        print("This is the situation on the table.")
+        print()
+
+         # Show Dealer's cards
+        print("Dealer have on the Table: ", end = " ")
+        for card in self.dealer.get_cards():
+            print("{} {}".format(card[0], card[1]), end = " ")
+        print()
+
+        # Show Players's cards
+        for player in self.names_players:
+            print("{} have on the Table: ".format(player.get_name()), end = " ")
+            for card in player.get_cards():
+                print("{} {}".format(card[0], card[1]), end = " ")
+            print()
+        print()
+
+    # This methods provides first two hands by the Dealer and compute the score on the table 
+    def start_first_two_hands(self):
+        print("Dealer deale two hand of the cards.")
         
         # First two hands of cards
         self.dealer.deale_first_two_hands_cards(self.num_players, self.names_players)
 
         # Update round class variable
-        round = 2
+        self.round = 2
         
         # Check start score of Dealer
         score_dealer = self.compute_score(self.dealer.get_cards())
@@ -192,8 +221,51 @@ class Game:
             score_player = self.compute_score(self.names_players[player].get_cards())
             # Add player score to Dictionary Score in Game class
             self.score[self.names_players[player].get_name()] = score_player
+    
+    
 
-        # Start gaming loop until the dealer score is either 17 or more
+
+    # Questa funzione fa partire tutto il loop del gioco.
+    # Il loop gestisce la variabile di classe round e si chiuderá quando
+    # il dealer raggiunge uno score di 17 o piú.
+    # 1. Dealer da le prime due mani di carte
+    # 2. Calcolare i punteggi
+    # 3. Scelte dei giocatori su cosa fare
+    # 4. Dealer da la mano successiva
+    # 3 e 4 si ripetono fino a conclusione del while
+    def start_game(self):
+        # Start game. Dealer deale two hands of cards for hole the table
+        self.start_first_two_hands()
+        # Show situation on the table
+        self.show_table()
+        # check if there are a winner with blackjack
+        if self.check_BlackJack_on_table(self.get_score()):
+            print(self.blackjack_wins)
+            exit()
+        
+        # Start real game 
+        while True:
+            # players needs make their choices
+            for player in self.names_players:
+                print("{} what do you want to do: \n".format(player.get_name()))
+                print("You Have: ")
+                print("1.Hit")
+                print("2.Stand")
+                choice = input("Make your choice ----> ")
+                if choice == "1":
+                    print("\nYou are going to receive a card\n")
+                    self.dealer.deale_one_card(player)
+                    print(player.get_name() + " your cards: " + player.get_cards())
+                    print()
+                elif choice == "2":
+                    print()
+                    print(player.get_cards())
+                    print()
+                else:
+                    print("Bad input, you stand!")
+            break
+            
+
         
         
             
@@ -204,4 +276,3 @@ class Game:
 start = Game() 
 start.start_game()
 
-print(start.get_score())
