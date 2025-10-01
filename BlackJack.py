@@ -26,9 +26,16 @@ class Dealer:
 
     def deale_card(self, number_of_players, list_player_objs):
         # It deale one card to all players + dealer it self
-        self.cards =
-            
-            
+        if (self.deck.len_deck() - (number_of_players + 1)) > 0:
+            # card for dealer
+            self.cards.append(self.deck.get_card())
+            # cards for all players
+            for player in range(number_of_players):
+                card = self.deck.get_card()
+                # Add card to any player obj
+                list_player_objs[player].add_card(player_card)
+        else:
+            print("Deck is empty, take up new deck please.") 
             
 
 
@@ -43,11 +50,15 @@ class Player:
     def get_name(self):
         return self.name
     
-    def get_score(self,):
+    def add_card(self, new_card):
+        self.cards.append(new_card)
+
+    def get_score(self):
         return self.score
 
     def update_score(self, new_score):
         self.score += new_score
+
 
 # This is standard 52 card deck
 class Deck:
@@ -74,6 +85,9 @@ class Deck:
 
     def get_deck(self):
         return self.deck_cards
+
+    def len_deck(self):
+        return len(self.deck_cards)
     
     # Get the first card from the deck
     def get_card(self):
@@ -82,6 +96,8 @@ class Deck:
             return self.deck_cards.pop(0)
         else:
             return -1
+
+
 # This object rapresents the TABLE and the Game.
 class Game:
     round = 0
