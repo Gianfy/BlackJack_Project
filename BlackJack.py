@@ -15,46 +15,73 @@ class Dealer:
 
     def __init__(self, deck):
         self.deck = deck  # object deck 
-        self.cards = {} # cards dealer deale all players including him self
+        self.cards = [] # cards dealer 
         self.score = 0
 
     def get_score(self):
         return self.score
 
-    def update_score(self):
-        pass
+    def update_score(self, new_score):
+        self.score += new_score
 
-    def deale_cards(self, numbers_of_players, pl):
-        # dare una carta a se stesso e ad ogni giocatore
-        pass
+    def deale_card(self, number_of_players, list_player_objs):
+        # It deale one card to all players + dealer it self
+        self.cards =
+            
+            
+            
+
 
 # This is a player Player
 class Player:
     def __init__(self, name):
         self.name = name
-        # Cards he retrives from dealer
-        self.cards = {}
+        # List of touples that describe Cards player retrives from dealer
+        self.cards = []
         self.score = 0
 
     def get_name(self):
         return self.name
     
-    def get_score(self):
+    def get_score(self,):
         return self.score
 
-    def update_score(self):
-        pass
+    def update_score(self, new_score):
+        self.score += new_score
 
 # This is standard 52 card deck
 class Deck:
-    seed = ['Clubs', 'Diamonds', 'Hearts', 'Spades']
-    cards = range(2, 14)
-    deck = {}
-
+    seeds = ['Clubs', 'Diamonds', 'Hearts', 'Spades']
+    cards = range(1, 14)
+    
     def __init__(self):
-        for s in self.seed:
-            self.deck[s] = self.cards
+        self.deck_cards = []
+        for card in self.cards:
+            for seed in self.seeds:
+                self.deck_cards.append((card, seed))
 
+    # Shuffle the deck
+    def shuffle_deck(self, times):
+        deck_shuffle = []
+        # Pop from deck_card a random tuple and append it to new deck
+        # Any repetition deck_cards reduce it self by pop method    
+        while len(self.deck_cards) > 0:
+            index = random.randint(0, len(self.deck_cards) - 1)
+            deck_shuffle.append(self.deck_cards.pop(index))
+        
+        # Change the original deck
+        self.deck_cards = deck_shuffle[:]
+
+    def get_deck(self):
+        return self.deck_cards
+    
+    # Get the first card from the deck
+    def get_card(self):
+        # Check if deck is empty otherwise return -1
+        if len(self.deck_cards) > 0:
+            return self.deck_cards.pop(0)
+        else:
+            return -1
 # This object rapresents the TABLE and the Game.
 class Game:
     round = 0
@@ -74,7 +101,7 @@ class Game:
         self.dealer = Dealer(self.deck) 
 
 
-    # Method for retrives number of players
+    # Method return number of players after asked to the user(s) 
     def how_many_players(self):
         # Ask user how many players are going to play
         while True:
@@ -82,9 +109,9 @@ class Game:
             if players.isdigit():
                 return int(players)
     
-    
+    # Method return list of players's names after asked to the user(s)
     def enter_names_players(self, num_players):
-        # List of Player Objects
+        # Empty List of Player Objects
         names = []
         for p in range(num_players):
             name = input("Insert player{}'s name: ".format(str(p+1)))
@@ -104,11 +131,9 @@ class Game:
     # 3 e 4 si ripetono fino a conclusione del while
     def start_game(self):
         while self.dealer.get_score() < 17:
-            
+            pass
 
 
 
-
-start = Game()
 
 
