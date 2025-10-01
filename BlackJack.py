@@ -12,14 +12,21 @@ import random
 # This is the Dealer
 # He controls the deck
 class Dealer:
+
     def __init__(self, deck):
         self.deck = deck  # object deck 
         self.cards = {} # cards dealer deale all players including him self
-    
-    def deale_cards(self, numbers_of_players):
-        # dare una carta a se stesso e ad ogni giocatore
-        
+        self.score = 0
 
+    def get_score(self):
+        return self.score
+
+    def update_score(self):
+        pass
+
+    def deale_cards(self, numbers_of_players, pl):
+        # dare una carta a se stesso e ad ogni giocatore
+        pass
 
 # This is a player Player
 class Player:
@@ -27,9 +34,16 @@ class Player:
         self.name = name
         # Cards he retrives from dealer
         self.cards = {}
+        self.score = 0
 
     def get_name(self):
         return self.name
+    
+    def get_score(self):
+        return self.score
+
+    def update_score(self):
+        pass
 
 # This is standard 52 card deck
 class Deck:
@@ -44,16 +58,21 @@ class Deck:
 # This object rapresents the TABLE and the Game.
 class Game:
     round = 0
-    # The game stops if dealer arrive to 17 o more 
-    limit_stop_points = 17
+
     def __init__(self):
         # Print Greetings at start of script
         print("Welcome to BlackJack Table!")
         print()
-        self.num_players = self.how_many_players()
-        self.names_players = self.enter_names_players(self.num_players)
-        self.deck = Deck()
-        self.dealer = Dealer(self.deck)
+
+        # Numbers of Players. Dealer not included
+        self.num_players = self.how_many_players() 
+        # List Player Objects
+        self.names_players = self.enter_names_players(self.num_players) 
+        # Deck Object on the Table
+        self.deck = Deck() 
+        # Dealer Object on the Table
+        self.dealer = Dealer(self.deck) 
+
 
     # Method for retrives number of players
     def how_many_players(self):
@@ -62,7 +81,7 @@ class Game:
             players = input("How many players are going to play?: ")
             if players.isdigit():
                 return int(players)
-                break
+    
     
     def enter_names_players(self, num_players):
         # List of Player Objects
@@ -72,8 +91,20 @@ class Game:
             names.append(Player(name))
         return names
 
-    def start_game(self):
+    def score_player(self):
         pass
+    
+    # Questa funzione fa partire tutto il loop del gioco.
+    # Il loop gestisce la variabile di classe round e si chiuderá quando
+    # il dealer raggiunge uno score di 17 o piú.
+    # 1. Dealer da le prime due mani di carte
+    # 2. Calcolare i punteggi
+    # 3. Scelte dei giocatori su cosa fare
+    # 4. Dealer da la mano successiva
+    # 3 e 4 si ripetono fino a conclusione del while
+    def start_game(self):
+        while self.dealer.get_score() < 17:
+            
 
 
 
