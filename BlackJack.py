@@ -15,7 +15,7 @@ class Dealer:
 
     def __init__(self, deck):
         self.deck = deck  # object deck 
-        self.cards = [] # cards dealer 
+        self.cards = [] # cards owned from dealer 
         self.score = 0
 
     def get_score(self):
@@ -50,6 +50,9 @@ class Player:
 
     def get_name(self):
         return self.name
+
+    def get_cards(self):
+        return self.cards
     
     def add_card(self, new_card):
         self.cards.append(new_card)
@@ -110,11 +113,12 @@ class Game:
 
         # Numbers of Players. Dealer not included
         self.num_players = self.how_many_players() 
-        # List Player Objects
+        # Create List of Player Objects
         self.names_players = self.enter_names_players(self.num_players) 
-        # Deck Object on the Table
-        self.deck = Deck() 
-        # Dealer Object on the Table
+        # Create Deck Object on the Table and shuffle it
+        self.deck = Deck()
+        self.deck.shuffle_deck(3)
+        # Create Dealer Object on the Table
         self.dealer = Dealer(self.deck) 
 
 
@@ -135,7 +139,8 @@ class Game:
             names.append(Player(name))
         return names
 
-    def score_player(self):
+    # Here we calculates score of owned cards from all players and dealer
+    def score_player(self, cards):
         pass
     
     # Questa funzione fa partire tutto il loop del gioco.
@@ -147,10 +152,15 @@ class Game:
     # 4. Dealer da la mano successiva
     # 3 e 4 si ripetono fino a conclusione del while
     def start_game(self):
-        while self.dealer.get_score() < 17:
-            pass
+        
+        # First two hands of cards
+        self.dealer.deale_card(self.num_players, self.names_players)
+        self.dealer.deale_card(self.num_players, self.names_players)
+            
 
 
 
 
-
+start = Game() 
+start.start_game()
+print(start.names_players[0].get_cards())
