@@ -24,8 +24,9 @@ class Dealer:
     def update_score(self, new_score):
         self.score += new_score
 
+    # This method deale one card to dealer first and after to all players.
     def deale_card(self, number_of_players, list_player_objs):
-        # It deale one card to all players + dealer it self
+        
         if (self.deck.len_deck() - (number_of_players + 1)) > 0:
             # card for dealer
             self.cards.append(self.deck.get_card())
@@ -33,7 +34,7 @@ class Dealer:
             for player in range(number_of_players):
                 card = self.deck.get_card()
                 # Add card to any player obj
-                list_player_objs[player].add_card(player_card)
+                list_player_objs[player].add_card(card)
         else:
             print("Deck is empty, take up new deck please.") 
             
