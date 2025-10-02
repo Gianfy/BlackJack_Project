@@ -88,9 +88,6 @@ class Player:
     def update_score(self, new_score):
         self.score += new_score
 
-    def make_choice(self, choice):
-        pass
-
     def show_cards(self):
         print()
         print("{you} your cards on the table:".format(you = self.get_name()))
@@ -138,7 +135,6 @@ class Deck:
 
 # This class rapresents the TABLE and the GAME.
 # It store score of all players on the table
-
 class Game:
    
     def __init__(self):
@@ -340,7 +336,6 @@ class Game:
                 self.show_table()
                 # tests players
                 #print(self.score)
-
 
 
     # This method start hole actions in the game
