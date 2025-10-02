@@ -30,6 +30,12 @@ class Dealer:
     def update_score(self, new_score):
         self.score += new_score
 
+    def show_cards(self):
+        print()
+        print("Dealer's cards on the table:")
+        for card in self.cards:
+            print("{} {}".format(card[0], card[1]))
+
     # This method deale one card to dealer first and after to all players 
     # and modify list of owned cards by all tplayers and dealer
     def deale_first_two_hands_cards(self, number_of_players, list_player_objs):
@@ -126,15 +132,20 @@ class Deck:
 
 # This object rapresents the TABLE and the Game.
 class Game:
-    round = 0
-    score = {}
-    blackjack_wins = []
-    winners = []
-
+   
     def __init__(self):
         # Print Greetings at start of script
         print("Welcome to BlackJack Table!")
         print()
+
+        # Tracks hands of cards
+        self.round = 0
+        # Tracks scores about all table
+        self.score = {}
+        # Tracks who wins by a BlackJack after first two hands of cards 
+        self.blackjack_wins = []
+        # Tracks final winner(s)
+        self.winners = []
 
         # Numbers of Players. Dealer not included
         self.num_players = self.how_many_players() 
@@ -214,7 +225,7 @@ class Game:
             print()
         print()
 
-    # This methods provides first two hands by the Dealer and compute the score on the table 
+    # This method provides first two hands by the Dealer and compute the score on the table 
     def start_first_two_hands(self):
         print("Dealer deale two hand of the cards.\n")
         
@@ -235,12 +246,13 @@ class Game:
             # Add player score to Dictionary Score in Game class
             self.score[self.names_players[player].get_name()] = score_player
     
+    # This method checks final winner(s) 
     def valuate_winner(self):
         max_values = list(self.score.values())
         for name in self.score:
             if self.score[name] == max_values:
                 self.winner.append((name, self.score[name]))
-        print(self.winners)
+        
 
     def get_winners(self):
         return self.winners
@@ -258,6 +270,8 @@ class Game:
     def start_game(self):
         # Start game. Dealer deale two hands of cards for hole the table
         self.start_first_two_hands()
+        # Test score values
+        #print("Dopo distribuzione carte"); print(self.score['Dealer'])
        
         # check if there are a winner with blackjack
         if self.check_BlackJack_on_table(self.get_score()):
@@ -268,21 +282,24 @@ class Game:
         self.show_table()
         
         # Start real game 
-        # players needs make their choices
+        # Any players needs make him choices
         for player in self.names_players:
             # The player continues choice until stand.
-            while True:
+            game_go_on = True
+            while game_go_on:
                 print("\n{} what do you want to do?\n".format(player.get_name()))
                 print("You Have: ")
                 print("1.Hit")
                 print("2.Stand")
                 print("3.Show cards")
+                print("4.Surrender")
                 choice = input("Make your choice ----> ")
                 # Valuate any input from user
                 if choice == "1":
-                    print("\nYou are going to receive a card\n")
+                    print("\nYou receive a card\n")
                     self.dealer.deale_one_card(player)
-                    
+                    player.show_cards()
+
                     # Add score
                     self.score[player.get_name()] = self.compute_score(player.get_cards())
 
@@ -290,31 +307,56 @@ class Game:
                     # In case yes need remove from score Dictionary
                     if self.score[player.get_name()] > 21:
                         self.score.pop(player.get_name())
-                    #print(player.get_cards())
+                        print("{} dusts!...You are out".format(player.get_name()))
+                        game_go_on = False
+
                 elif choice == "2":
                     break
                 elif choice == "3":
                     player.show_cards()
+                elif choice == "4":
+                    self.score.pop(player.get_name())
+                    print("{}, you are out".format(player.get_name()))
+                    break
                 else:
                     print("{} insert a correct choice please.".format(player.get_name()))
-        
-        # Now Dealer take up a card from deck until score >= 17
-        while self.score['Dealer'] < 17:
-            self.dealer.deale_one_card(self.dealer)
-            # Add score
 
-            self.score['Dealer'] = self.compute_score(self.dealer.get_cards())
+                # tests players
+                print(self.score)
+
+        # Test score
+        #print("Controllo punteggio dopo scelta players")
+        #print(self.score)
+
+        # Now Dealer take up a card from deck until score >= 17
+        # Check if there are players on the table still
+        if len(self.score) > 1:
+            while self.score['Dealer'] < 17:
+                # Dealer take up a card from deck
+                self.dealer.deale_one_card(self.dealer)
+                # Game update score    
+                self.score['Dealer'] = self.compute_score(self.dealer.get_cards())
 
             # check if Dealer BUST. 
             # In case yes need remove from score Dictionary
             if self.score['Dealer'] > 21:
-                        self.score.pop('Dealer')
+                self.score.pop('Dealer')
+                print("Dealer lose!")
+        else:
+            print("Dealer wins!!!")
+            exit()
 
-        
+        # Tests on winners's list and BlackJack_wins's list
+        print()
+        print(self.score)
+
         # Show situation on the table 
         self.show_table()
+
+        # Check the final winner(s)
         self.valuate_winner()
-        
+        print()
+        print(self.winners)
            
 
         
@@ -326,5 +368,5 @@ class Game:
 
 start = Game() 
 winners = start.start_game() # this return  a list of tuples
-
+print(winners)
 
