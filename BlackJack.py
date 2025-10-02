@@ -1,22 +1,24 @@
-# This script is a simple simulation of BlackJack CLI.
-# It will use just 1 deck and it will be "no hole card game", it's means that all card's dealer
-# will be face-up. 
-# RULES:
-# Max value is 21.
-# BlackJack = 21 with just 2 cards
-# Players and Dealer lose if exceede 21
-#  
+# SORRY FOR MY ENGLISH!!! I'M LITLE STUPID SO A I HAVE SOME ISSUES. BE GENTLE PLEASE
+#######################################################################################
+##This script is a simple simulation of BlackJack CLI without money, just for fun! :)##
+##It will use just 1 deck.(for simplicity)                                           ##
+##Rules used...                                                                      ##
+##  1 Max value is 21.                                                               ##   
+##  2 BlackJack = 21 with just 2 cards                                               ##
+##  3 Players and Dealer lose if exceede 21                                          ##   
+##  4 I thik is enough for my knowlegdes                                             ##
+#######################################################################################
 import random
 
 
-# This is the Dealer
-# He controls the deck
+# This is the Dealer class
+# He controls the deck and deale cards to all players on the table
 class Dealer:
 
     def __init__(self, deck):
         self.deck = deck  # object deck 
         self.cards = [] # cards owned from dealer 
-        self.score = 0
+        #self.score = 0
 
     def get_score(self):
         return self.score
@@ -59,7 +61,8 @@ class Dealer:
             # Add card to any player obj
             player.add_card(card)
 
-# This is a player Player
+# This is a player Player class
+# He just play and makes choices
 class Player:
     def __init__(self, name):
         self.name = name
@@ -110,7 +113,7 @@ class Deck:
     def shuffle_deck(self, times):
         deck_shuffle = []
         # Pop from deck_card a random tuple and append it to new deck
-        # Any repetition deck_cards reduce it self by pop method    
+        # Any repetition deck_cards reduce it self by pop method   
         while len(self.deck_cards) > 0:
             index = random.randint(0, len(self.deck_cards) - 1)
             deck_shuffle.append(self.deck_cards.pop(index))
@@ -133,7 +136,9 @@ class Deck:
             return -1
 
 
-# This object rapresents the TABLE and the Game.
+# This class rapresents the TABLE and the GAME.
+# It store score of all players on the table
+
 class Game:
    
     def __init__(self):
@@ -213,25 +218,26 @@ class Game:
             score -= 10
         return score
 
-    # Show the situation on the table after two start hands of cards
+    # Show the score's situation on the table 
     def show_table(self):
         print()
         print("This is the situation on the table.")
         print()
 
+        # If round variable is <= 2 we are in the first two hands so the second dealer's card is face down otherwise all dealer's cards are face up  
         if self.round <= 2:
-            # Show Dealer's first card only
+            # Show Dealer's first card only, the sencond is face down.
             print("Dealer have on the Table one card face down: ", end = " ")
             print("{} {}".format(self.dealer.get_cards()[0][0], self.dealer.get_cards()[0][1]), end = " ")
             print()
         else:
-            # Show Dealer's first card only
+            # Dealer face up all his cards
             print("Dealer have on the Table : ", end = " ")
             for card in self.dealer.get_cards():
                 print("{} {}".format(card[0], card[1]), end = " ")
             print()
 
-        # Show Players's cards
+        # Show all players's cards
         for player in self.names_players:
             print("{} have on the Table: ".format(player.get_name()), end = " ")
             for card in player.get_cards():
@@ -243,8 +249,10 @@ class Game:
 
     # This method provides first two hands by the Dealer and compute the score on the table 
     def start_first_two_hands(self):
-        print("Dealer deale two hands of the cards.\n")
-        
+        print("**************************************")
+        print("*Dealer deale two hands of the cards.*")
+        print("**************************************")
+
         # First two hands of cards
         self.dealer.deale_first_two_hands_cards(self.num_players, self.names_players)
 
@@ -264,40 +272,49 @@ class Game:
     
     # This method checks final winner(s) 
     def valuate_winner(self):
-        max_values = list(self.score.values())
+        values = list(self.score.values())
         for name in self.score:
-            if self.score[name] == max_values:
-                self.winner.append((name, self.score[name]))
+            if self.score[name] == max(values):
+                self.winners.append((name, self.score[name]))
         
+    # This method print final situation and who is the winner
+    def show_winners(self):
+        print("Game is over!...THE WINNER(S) IS(ARE)...:")
+        if len(self.winners) > 1:
+            print("We have a draw score")
+            for win in self.winners:
+                print("{win} have {points} points!".format(win = win[0], points = win[1]))
+        else:
+            print("{win} with {points} points!".format(win = self.winners[0][0], points = self.winners[0][1]))
 
-    def get_winners(self):
-        return self.winners
     
+    def
 
-
-    # Questa funzione fa partire tutto il loop del gioco.
-    # Il loop gestisce la variabile di classe round e si chiuderá quando
+    
+    
     # il dealer raggiunge uno score di 17 o piú.
     # 1. Dealer da le prime due mani di carte
     # 2. Calcolare i punteggi
     # 3. Scelte dei giocatori su cosa fare
     # 4. Dealer da la mano successiva
     # 3 e 4 si ripetono fino a conclusione del while
+
+    # This method start hole actions in the game
     def start_game(self):
         # Start game. Dealer deale two hands of cards for hole the table
         self.start_first_two_hands()
         # Test score values
         #print("Dopo distribuzione carte"); print(self.score['Dealer'])
        
-        # check if there are a winner with blackjack
+        # Check if there are a winner with blackjack
         if self.check_BlackJack_on_table(self.get_score()):
             #print(self.blackjack_wins)
-            print("\nWe have BlackJack")
+            print("\n_______WE HAVE BLACKJACK!!!!______")
             for win in self.blackjack_wins:
-                print("{win} have a BlackJack!".format(win = win[0]))
+                print('"{win}" HAVE A BlackJack!'.format(win = win[0]))
             return self.blackjack_wins
         else:
-            print("No one have BlackJack!!!....go on\n")
+            print("NO ONE HAVE BlackJack!!!....SO GO ON!\n")
 
         # Show situation on the table
         self.show_table()
@@ -312,15 +329,15 @@ class Game:
                 print("You Have: ")
                 print("1.Hit")
                 print("2.Stand")
-                print("3.Look cards")
-                print("4.Look table")
-                print("5.Surrender")
+                #print("3.Look cards")
+                #print("4.Look table")
+                print("3.Surrender")
                 choice = input("Make your choice ----> ")
                 # Valuate any input from user
                 if choice == "1":
-                    print("\nYou receive a card\n")
+                    #print("\n_____You receive a card_____\n")
                     self.dealer.deale_one_card(player)
-                    player.show_cards()
+                    #player.show_cards()
 
                     # Add score
                     self.score[player.get_name()] = self.compute_score(player.get_cards())
@@ -329,25 +346,28 @@ class Game:
                     # In case yes need remove from score Dictionary
                     if self.score[player.get_name()] > 21:
                         self.score.pop(player.get_name())
-                        print("{} dusts!...You are out".format(player.get_name()))
+                        print("!!!!!{} dusts!...You are out!!!!!".format(player.get_name()))
                         player.dust()
                         game_go_on = False
 
                 elif choice == "2":
                     break
+                #elif choice == "3":
+                    #player.show_cards()
+                #elif choice == "4":
+                    #self.show_table()
                 elif choice == "3":
-                    player.show_cards()
-                elif choice == "4":
-                    self.show_table()
-                elif choice == "5":
                     self.score.pop(player.get_name())
                     print("{}, you are out".format(player.get_name()))
+                    player.dust()
                     break
                 else:
                     print("{} insert a correct choice please.".format(player.get_name()))
 
+                # Show situation on the table after any choice
+                self.show_table()
                 # tests players
-                print(self.score)
+                #print(self.score)
 
         self.round += 1
         # Test score
@@ -374,16 +394,16 @@ class Game:
             exit()
 
         # Tests on winners's list and BlackJack_wins's list
-        print()
-        print(self.score)
+        #print()
+        #print(self.score)
 
         # Show situation on the table 
         self.show_table()
 
-        # Check the final winner(s)
+        # Create list of the final winner(s)
         self.valuate_winner()
-        print()
-        print(self.winners)
+        self.show_winners()
+
            
 
         
@@ -394,5 +414,5 @@ class Game:
 
 
 start = Game() 
-winners = start.start_game() # this return  a list of tuples
+start.start_game() # this return  a list of tuples
 
