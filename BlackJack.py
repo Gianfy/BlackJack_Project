@@ -79,6 +79,12 @@ class Player:
     def make_choice(self, choice):
         pass
 
+    def show_cards(self):
+        print()
+        print("{you} your cards on the table:".format(you = self.get_name()))
+        for card in self.cards:
+            print("{} {}".format(card[0], card[1]))    
+
 
 # This is standard 52 card deck
 class Deck:
@@ -270,7 +276,9 @@ class Game:
                 print("You Have: ")
                 print("1.Hit")
                 print("2.Stand")
+                print("3.Show cards")
                 choice = input("Make your choice ----> ")
+                # Valuate any input from user
                 if choice == "1":
                     print("\nYou are going to receive a card\n")
                     self.dealer.deale_one_card(player)
@@ -283,8 +291,12 @@ class Game:
                     if self.score[player.get_name()] > 21:
                         self.score.pop(player.get_name())
                     #print(player.get_cards())
-                else:
+                elif choice == "2":
                     break
+                elif choice == "3":
+                    player.show_cards()
+                else:
+                    print("{} insert a correct choice please.".format(player.get_name()))
         
         # Now Dealer take up a card from deck until score >= 17
         while self.score['Dealer'] < 17:
@@ -299,7 +311,7 @@ class Game:
                         self.score.pop('Dealer')
 
         
-        # Show situation on the table
+        # Show situation on the table 
         self.show_table()
         self.valuate_winner()
         
