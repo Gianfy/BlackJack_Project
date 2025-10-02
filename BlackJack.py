@@ -76,6 +76,9 @@ class Player:
     def add_card(self, new_card):
         self.cards.append(new_card)
 
+    def dust(self):
+        self.cards = [("No", "cards")]
+
     def get_score(self):
         return self.score
 
@@ -189,19 +192,24 @@ class Game:
                 blackjack = True
         return blackjack
 
-
+    # Valuate points of all player's cards
+    # 11, 12, 13 is equal to 10 points
+    # 1 is equal to 11 points or 1 point, it depends on the player
     def compute_score(self, cards):
         score = 0
-        one_is_in = False
+        # This list is going to contain as many True values as 1 in the cards 
+        one_is_in = []
         for card in cards:
             if card[0] == 11 or card[0] == 12 or card[0] == 13:
                 score += 10
             elif card[0] == 1:
                 score += 11
-                one_is_in = True
+                one_is_in.append(True)
             else:
                 score += card[0]
-        if score > 21 and one_is_in:
+        # Here we valuate the value of 1 card.
+        # if player dust it reduce by 10 until score <= 21
+        while score > 21 and True in one_is_in:
             score -= 10
         return score
 
@@ -211,11 +219,17 @@ class Game:
         print("This is the situation on the table.")
         print()
 
-         # Show Dealer's cards
-        print("Dealer have on the Table: ", end = " ")
-        for card in self.dealer.get_cards():
-            print("{} {}".format(card[0], card[1]), end = " ")
-        print()
+        if self.round <= 2:
+            # Show Dealer's first card only
+            print("Dealer have on the Table one card face down: ", end = " ")
+            print("{} {}".format(self.dealer.get_cards()[0][0], self.dealer.get_cards()[0][1]), end = " ")
+            print()
+        else:
+            # Show Dealer's first card only
+            print("Dealer have on the Table : ", end = " ")
+            for card in self.dealer.get_cards():
+                print("{} {}".format(card[0], card[1]), end = " ")
+            print()
 
         # Show Players's cards
         for player in self.names_players:
@@ -224,10 +238,12 @@ class Game:
                 print("{} {}".format(card[0], card[1]), end = " ")
             print()
         print()
+        
+
 
     # This method provides first two hands by the Dealer and compute the score on the table 
     def start_first_two_hands(self):
-        print("Dealer deale two hand of the cards.\n")
+        print("Dealer deale two hands of the cards.\n")
         
         # First two hands of cards
         self.dealer.deale_first_two_hands_cards(self.num_players, self.names_players)
@@ -276,7 +292,12 @@ class Game:
         # check if there are a winner with blackjack
         if self.check_BlackJack_on_table(self.get_score()):
             #print(self.blackjack_wins)
+            print("\nWe have BlackJack")
+            for win in self.blackjack_wins:
+                print("{win} have a BlackJack!".format(win = win[0]))
             return self.blackjack_wins
+        else:
+            print("No one have BlackJack!!!....go on\n")
 
         # Show situation on the table
         self.show_table()
@@ -291,8 +312,9 @@ class Game:
                 print("You Have: ")
                 print("1.Hit")
                 print("2.Stand")
-                print("3.Show cards")
-                print("4.Surrender")
+                print("3.Look cards")
+                print("4.Look table")
+                print("5.Surrender")
                 choice = input("Make your choice ----> ")
                 # Valuate any input from user
                 if choice == "1":
@@ -308,6 +330,7 @@ class Game:
                     if self.score[player.get_name()] > 21:
                         self.score.pop(player.get_name())
                         print("{} dusts!...You are out".format(player.get_name()))
+                        player.dust()
                         game_go_on = False
 
                 elif choice == "2":
@@ -315,6 +338,8 @@ class Game:
                 elif choice == "3":
                     player.show_cards()
                 elif choice == "4":
+                    self.show_table()
+                elif choice == "5":
                     self.score.pop(player.get_name())
                     print("{}, you are out".format(player.get_name()))
                     break
@@ -324,6 +349,7 @@ class Game:
                 # tests players
                 print(self.score)
 
+        self.round += 1
         # Test score
         #print("Controllo punteggio dopo scelta players")
         #print(self.score)
@@ -341,9 +367,10 @@ class Game:
             # In case yes need remove from score Dictionary
             if self.score['Dealer'] > 21:
                 self.score.pop('Dealer')
-                print("Dealer lose!")
+                print("\nDealer lose!")
         else:
-            print("Dealer wins!!!")
+            # In the score dictionary there is just Dealer
+            print("\nDealer wins!!!")
             exit()
 
         # Tests on winners's list and BlackJack_wins's list
@@ -368,5 +395,4 @@ class Game:
 
 start = Game() 
 winners = start.start_game() # this return  a list of tuples
-print(winners)
 
