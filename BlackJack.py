@@ -288,40 +288,11 @@ class Game:
             print("{win} with {points} points!".format(win = self.winners[0][0], points = self.winners[0][1]))
 
     
-    def
-
-    
-    
-    # il dealer raggiunge uno score di 17 o piú.
-    # 1. Dealer da le prime due mani di carte
-    # 2. Calcolare i punteggi
-    # 3. Scelte dei giocatori su cosa fare
-    # 4. Dealer da la mano successiva
-    # 3 e 4 si ripetono fino a conclusione del while
-
-    # This method start hole actions in the game
-    def start_game(self):
-        # Start game. Dealer deale two hands of cards for hole the table
-        self.start_first_two_hands()
-        # Test score values
-        #print("Dopo distribuzione carte"); print(self.score['Dealer'])
-       
-        # Check if there are a winner with blackjack
-        if self.check_BlackJack_on_table(self.get_score()):
-            #print(self.blackjack_wins)
-            print("\n_______WE HAVE BLACKJACK!!!!______")
-            for win in self.blackjack_wins:
-                print('"{win}" HAVE A BlackJack!'.format(win = win[0]))
-            return self.blackjack_wins
-        else:
-            print("NO ONE HAVE BlackJack!!!....SO GO ON!\n")
-
-        # Show situation on the table
-        self.show_table()
-        
+    def start_players_actions(self):
         # Start real game 
         # Any players needs make him choices
         for player in self.names_players:
+
             # The player continues choice until stand.
             game_go_on = True
             while game_go_on:
@@ -333,6 +304,7 @@ class Game:
                 #print("4.Look table")
                 print("3.Surrender")
                 choice = input("Make your choice ----> ")
+
                 # Valuate any input from user
                 if choice == "1":
                     #print("\n_____You receive a card_____\n")
@@ -369,6 +341,32 @@ class Game:
                 # tests players
                 #print(self.score)
 
+
+
+    # This method start hole actions in the game
+    def start_game(self):
+        # Start game. Dealer deale two hands of cards for hole the table
+        self.start_first_two_hands()
+        # Test score values
+        #print("Dopo distribuzione carte"); print(self.score['Dealer'])
+       
+        # Check if there are a winner with blackjack
+        if self.check_BlackJack_on_table(self.get_score()):
+            #print(self.blackjack_wins)
+            print("\n_______WE HAVE BLACKJACK!!!!______")
+            for win in self.blackjack_wins:
+                print('"{win}" HAVE A BlackJack!'.format(win = win[0]))
+            return self.blackjack_wins
+        else:
+            print("NO ONE HAVE BlackJack!!!....SO GO ON!\n")
+
+        # Show situation on the table
+        self.show_table()
+
+        # Start player's actions
+        self.start_players_actions()
+        
+        # Need update round variable because must chenge view of the table's situation
         self.round += 1
         # Test score
         #print("Controllo punteggio dopo scelta players")
@@ -402,17 +400,14 @@ class Game:
 
         # Create list of the final winner(s)
         self.valuate_winner()
+
+        # Show the winner
         self.show_winners()
 
            
 
         
         
-            
-
-
-
-
-start = Game() 
-start.start_game() # this return  a list of tuples
+init = Game() 
+init.start_game() # this return  a list of tuples
 
